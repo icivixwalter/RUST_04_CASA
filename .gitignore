@@ -1,0 +1,14 @@
+# >>> REPOSITORY FIGLIE E FILE DI SERVIZIO (generato da BAT\GIT_REPOSITORY.ps1 dal catalogo: non modificare a mano) >>>
+/04_AUTO/
+/04_IMUU/
+/04_SPES/
+/04_TARI/
+*.mdb
+*.accdb
+*.ldb
+*.laccdb
+**/MASTER_PLAN*.html
+*.sublime-workspace
+target/
+LOG/
+# <<< REPOSITORY FIGLIE E FILE DI SERVIZIO <<<
