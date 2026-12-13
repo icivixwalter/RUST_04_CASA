@@ -1,6 +1,6 @@
 # CODICI_CASA - Spese di casa
 
-> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-12 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
+> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-13 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
 
 | Campo | Valore |
 |---|---|
@@ -20,7 +20,7 @@
 | Codice | Nome | Crate | Stato |
 |---|---|---|---|
 | AUTO | Gestione spese automobili | casa_auto | ATTIVO |
-| IMUU | Gestione spese IMU | casa_imuu | PROPOSTO |
+| IMU | Gestione spese IMU | casa_imu | PROPOSTO |
 | SPES | Spese generali (enel, gas, acqua, condominio) | casa_spes | PROPOSTO |
 | TARI | Gestione spese TARI | casa_tari | ATTIVO |
 
