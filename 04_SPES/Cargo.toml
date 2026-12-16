@@ -1,0 +1,17 @@
+[package]
+name = "casa_spes"
+description = "Spese generali (enel, gas, acqua, condominio)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[package.metadata.msys]
+livello = "04"
+codice = "SPES"
+
+[lints]
+workspace = true
+
+[dependencies]
+base_err = { path = "../../02_BASE/base_err" }

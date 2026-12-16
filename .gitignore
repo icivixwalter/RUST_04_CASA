@@ -1,8 +1,4 @@
 # >>> REPOSITORY FIGLIE E FILE DI SERVIZIO (generato da BAT\GIT_REPOSITORY.ps1 dal catalogo: non modificare a mano) >>>
-/04_AUTO/
-/04_IMU/
-/04_SPES/
-/04_TARI/
 MDB/
 *.mdb
 *.accdb

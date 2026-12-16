@@ -1,0 +1,20 @@
+# CODICI_IMU - Gestione spese IMU
+
+> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-13 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
+
+| Campo | Valore |
+|---|---|
+| Codice | IMU |
+| Livello | 04 |
+| Padre | CASA |
+| Profondita | 2 |
+| Cartella | 04_CASA\04_IMU |
+| Crate | casa_imu |
+| Database Access | (nessuno) |
+| Stato | PROPOSTO |
+| Prefisso oggetti Access | P04_IMU_ |
+| Master plan | [..\..\01_MASTER_PLAN\MASTER_PLAN.html#04_CASA/04_IMU](..\..\01_MASTER_PLAN\MASTER_PLAN.html#04_CASA/04_IMU) |
+
+## Tabelle e oggetti di servizio
+
+Non ancora nel catalogo: le tabelle (`TABELLE`, `COLLEGAMENTI`) e gli oggetti (`OGGETTI`) si riempiono con lo scanner (fase F6).
