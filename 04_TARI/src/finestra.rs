@@ -17,6 +17,8 @@ pub const TITOLO: &str = "TARI - rate e pagamenti";
 pub struct FinestraTari {
     /// Tabella delle rate (legge e scrive tramite la connessione collegata).
     tabella: CustomTable<RataTari>,
+    /// Vero dopo il primo disegno (il tema comune si applica una volta sola).
+    pronta: bool,
 }
 
 impl FinestraTari {
@@ -28,6 +30,11 @@ impl FinestraTari {
 
 impl eframe::App for FinestraTari {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        // tema chiaro o scuro scelto nel programma generale, uguale per tutti i micro (regola 3.8.12)
+        if !self.pronta {
+            lib_egui::colori::applica_tema_salvato(ui.ctx());
+            self.pronta = true;
+        }
         egui_custom::egui::CentralPanel::default().show(ui, |ui| {
             self.mostra(ui);
         });
