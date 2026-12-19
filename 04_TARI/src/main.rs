@@ -1,6 +1,6 @@
-//! Eseguibile `tari`: apre da sola la finestra del micro TARI, per provarla senza il master.
+//! Eseguibile `tari`: apre da sola la finestra del micro TARI, per provarla senza il programma generale.
 //!
-//! Passi: lingua italiana, database `50_SQLI\DATI\04_TARI.sqlite` (cercato risalendo dalla cartella
+//! Passi: lingua italiana, database `50_SQLI\DATI\04_CASA.sqlite` (cercato risalendo dalla cartella
 //! dell'eseguibile), collegamento a `egui_custom`, finestra. Un errore prima della finestra va nel log
 //! `Logs` accanto all'eseguibile (`base_log`) e a video, e il programma esce con codice 1.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

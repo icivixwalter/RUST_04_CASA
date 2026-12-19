@@ -2,7 +2,7 @@
 //!
 //! La `struct` [`RataTari`] descrive insieme la riga, il form e la tabella SQLite: la derive `FieldValues` di
 //! `egui_custom` ne ricava tabella e form, `#[backend_sea_orm(.., generate)]` genera il modulo SeaORM
-//! [`tari_rate`] con la tabella `04_TARI_TB01_RATE` (nome secondo `97_REGOLE\SQLITE.md`, sezione Nomi).
+//! [`tari_rate`] con la tabella `04_TARI_TB01_RATE` (nome secondo `97_REGOLE\REGOLE.md`, regola 6.4 Nomi).
 //! Oltre ai campi, la libreria aggiunge le colonne di controllo (`created_at`, `updated_at`...) e del cestino
 //! (`deleted_at`, `deleted_by`): una riga eliminata va nel cestino e si può recuperare (regola d'oro 7).
 //! Senza sincronizzazione (`no_sync`): il database è solo locale.

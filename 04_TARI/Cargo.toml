@@ -1,6 +1,6 @@
 [package]
 name = "casa_tari"
-description = "Gestione spese TARI: rate annuali, scadenze e pagamenti (micro pilota F7)"
+description = "gestire la TARI: rate annuali, scadenze e pagamenti (micro pilota F7, prova da solo)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -13,17 +13,19 @@ codice = "TARI"
 [lints]
 workspace = true
 
-# eseguibile per provare il micro da solo; la finestra sta nella libreria, cosi' il master la potra' aprire (F8)
+# eseguibile per provare il micro da solo; la finestra sta nella libreria, cosi' il programma generale la potra' aprire (F8)
 [[bin]]
-name = "tari"
+name = "programma_04_tari"
 path = "src/main.rs"
 
 [dependencies]
 base_err = { path = "../../02_BASE/base_err" }
 base_log = { path = "../../02_BASE/base_log" }
-# libreria esterna in sola lettura (mai push: 97_REGOLE\LIB.md); feature sea_orm = salvataggio in SQLite (97_REGOLE\SQLITE.md)
+# libreria esterna in sola lettura (mai push: 97_REGOLE\REGOLE.md, capitolo 7 LIB); feature sea_orm = salvataggio in SQLite (97_REGOLE\REGOLE.md, capitolo 6 SQLITE)
 egui_custom = { path = "../../../RUST_GIACOMO/egui_custom/egui_custom", features = ["sea_orm"] }
-eframe = "0.37"
+eframe = "0.38"
+# interfaccia comune (96_LIB\96_EGUI): la griglia delle rate per il programma generale (src\griglia.rs)
+lib_egui = { path = "../../96_LIB/96_EGUI", features = ["sea_orm"] }
 chrono = "0.4"
 strum = { version = "0.28", features = ["derive"] }
 pure-rust-locales = "0.8"

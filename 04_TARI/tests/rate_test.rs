@@ -1,9 +1,9 @@
 //! Collaudo del micro TARI: database, tabella delle rate, scritture tramite `egui_custom`.
 //!
 //! Lavora in una cartella temporanea che imita la radice del progetto (con `50_SQLI`): mai sui dati veri
-//! (`97_REGOLE\RUST.md`, Organizzazione del codice). Un solo test, perché la connessione di `egui_custom` è
+//! (`97_REGOLE\REGOLE.md`, regola 3.7 Organizzazione del codice). Un solo test, perché la connessione di `egui_custom` è
 //! globale: più test in parallelo si scambierebbero il database.
-// nei test unwrap ed expect sono ammessi (97_REGOLE\RUST.md, Lint del workspace)
+// nei test unwrap ed expect sono ammessi (97_REGOLE\REGOLE.md, regola 3.3 Lint del workspace)
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 
 use casa_tari::{RataTari, database};
@@ -76,14 +76,14 @@ fn rata(numero: i32, centesimi: i64) -> RataTari {
 /// Percorso, apertura, colonne, scritture, chiave unica anno + rata, riapertura, errore senza radice.
 #[tokio::test(flavor = "multi_thread")]
 async fn database_e_tabella_delle_rate() {
-    // percorso: 50_SQLI\DATI\04_TARI.sqlite, con la cartella DATI creata, anche partendo da una sottocartella
+    // percorso: 50_SQLI\DATI\04_CASA.sqlite, con la cartella DATI creata, anche partendo da una sottocartella
     let radice = radice_di_prova();
     let sotto = radice.join("98_TARGET").join("debug");
     std::fs::create_dir_all(&sotto).unwrap();
     let file = database::percorso_database(&sotto).unwrap();
     assert_eq!(
         file,
-        radice.join("50_SQLI").join("DATI").join("04_TARI.sqlite")
+        radice.join("50_SQLI").join("DATI").join("04_CASA.sqlite")
     );
     assert!(file.parent().unwrap().is_dir());
 
@@ -143,6 +143,6 @@ async fn database_e_tabella_delle_rate() {
 /// L'indirizzo per SeaORM usa le barre in avanti anche con un percorso di Windows.
 #[test]
 fn url_sqlite_con_barre_in_avanti() {
-    let url = database::url_sqlite(std::path::Path::new(r"C:\CASA\50_SQLI\DATI\04_TARI.sqlite"));
-    assert_eq!(url, "sqlite://C:/CASA/50_SQLI/DATI/04_TARI.sqlite?mode=rwc");
+    let url = database::url_sqlite(std::path::Path::new(r"C:\CASA\50_SQLI\DATI\04_CASA.sqlite"));
+    assert_eq!(url, "sqlite://C:/CASA/50_SQLI/DATI/04_CASA.sqlite?mode=rwc");
 }

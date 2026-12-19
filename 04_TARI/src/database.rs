@@ -1,7 +1,7 @@
-//! Il database SQLite del micro TARI: dove sta, come si apre, come si crea la tabella.
+//! Il database SQLite del macro `04_CASA`, in cui il micro TARI tiene la sua tabella: dove sta, come si apre, come si crea la tabella.
 //!
-//! Regola `97_REGOLE\SQLITE.md`: un file per micro, `50_SQLI\DATI\04_TARI.sqlite`. La cartella `DATI` è una
-//! repository privata a sé e non entra mai nella repository pubblica `RUST_50_SQLI` (dati personali).
+//! Regola `97_REGOLE\REGOLE.md`, capitolo 6 SQLITE: un file per macro (dal 2026-12-19), `50_SQLI\DATI\04_CASA.sqlite`;
+//! TARI ci scrive solo la sua tabella. La cartella `DATI` sta nella repository privata `RUST_50_SQLI` (dati personali).
 //! Il file si trova risalendo dalla cartella del programma fino a quella che contiene `50_SQLI` (la radice
 //! del progetto): così funziona sia con l'eseguibile in `98_TARGET\debug` sia con quello di release.
 //!
@@ -17,10 +17,10 @@ use std::path::{Path, PathBuf};
 
 /// Cartella del livello 50 che raccoglie i database dei micro.
 const CARTELLA_SQLI: &str = "50_SQLI";
-/// Sottocartella con i file dei dati: repository privata `RUST_50_SQLI_DATI`.
+/// Sottocartella con i file dei dati, nella repository privata `RUST_50_SQLI`.
 const CARTELLA_DATI: &str = "DATI";
-/// Nome del file del micro: identità livello + codice.
-pub const FILE_DATABASE: &str = "04_TARI.sqlite";
+/// Nome del file del macro `04_CASA`: identità livello + codice del macro (un database per macro, regola 6.1).
+pub const FILE_DATABASE: &str = "04_CASA.sqlite";
 
 /// Radice del progetto: la prima cartella, risalendo da `partenza`, che contiene `50_SQLI`.
 ///
@@ -33,7 +33,7 @@ pub fn trova_radice(partenza: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-/// Percorso del file `50_SQLI\DATI\04_TARI.sqlite` a partire da una cartella dentro il progetto.
+/// Percorso del file `50_SQLI\DATI\04_CASA.sqlite` a partire da una cartella dentro il progetto.
 ///
 /// Crea la cartella `DATI` se manca. Errore se la radice del progetto non si trova o se la cartella non si
 /// può creare.

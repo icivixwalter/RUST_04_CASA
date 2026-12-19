@@ -1,6 +1,6 @@
 # CODICI_IMU - Gestione spese IMU
 
-> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-17 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
+> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-19 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
 
 | Campo | Valore |
 |---|---|
@@ -13,7 +13,7 @@
 | Database Access | (nessuno) |
 | Stato | PROPOSTO |
 | Prefisso oggetti Access | P04_IMU_ |
-| Master plan | [..\..\01_MASTER_PLAN\MASTER_PLAN.html#04_CASA/04_IMU](..\..\01_MASTER_PLAN\MASTER_PLAN.html#04_CASA/04_IMU) |
+| Mappa | [..\..\01_MAPPE\MAPPA_GENERALE.html#04_CASA/04_IMU](..\..\01_MAPPE\MAPPA_GENERALE.html#04_CASA/04_IMU) |
 
 ## Tabelle e oggetti di servizio
 

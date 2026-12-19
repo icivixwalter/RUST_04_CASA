@@ -1,7 +1,7 @@
 //! La finestra del micro TARI: la tabella delle rate.
 //!
 //! [`FinestraTari::mostra`] disegna la tabella dentro un'area qualsiasi: l'eseguibile `tari` la mette a tutta
-//! finestra, il master (fase F8) la potrà mettere nella sua pagina. Inserimento, modifica, cestino, filtri,
+//! finestra, il programma generale (fase F8) la potrà mettere nella sua pagina. Inserimento, modifica, cestino, filtri,
 //! ordinamento ed esportazione sono quelli di `CustomTable` di `egui_custom` (`docs\table.md` della libreria).
 //! Prima di mostrarla il database deve essere collegato ([`crate::database::collega`]).
 
