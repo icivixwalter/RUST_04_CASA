@@ -12,3 +12,6 @@ LOG/
 *.pdb
 *.sqlite
 # <<< REPOSITORY FIGLIE E FILE DI SERVIZIO <<<
+
+# file scaricati dalle banche: dati personali, mai su GitHub
+04_BANC/**/XLS/

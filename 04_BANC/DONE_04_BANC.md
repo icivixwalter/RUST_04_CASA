@@ -1,0 +1,7 @@
+# DONE - 04_BANC (conti bancari)
+
+- 2026-12-25 - **Finestra unica con menu dei servizi** (richiesta dell'utente, regola 5.2.13). Servizi: conti e movimenti, totali, controlli, impostazioni. Sotto si vedono solo le pagine del servizio scelto; *Stampa* ha solo le stampe del servizio, *Excel* esporta la pagina aperta (prima solo i movimenti), *Anno* si spegne dove non serve. Collaudo su copia: 51 prove OK; il pulsante *Excel* non è nel collaudo. Dati non cambiati; gestore di prima in `MDB\..._BAK_20261225_*.mdb`, sorgenti di prima in `SALVATAGGI\04_CASA_ACCESS_SRC_Backup`. `02_CREA_GE.ps1` e `03_COLLAUDO.ps1` accettano `-Mdb <cartella>` per provare su una copia.
+- 2026-12-23 - **Creato il progetto Access dei conti bancari** (richiesta dell'utente): `MDB\04_BANC_DATI.mdb` (proprietario, 7 tabelle) e `MDB\04_BANC_GE.mdb` (gestore). Struttura, chiave e uso: `README_BANC.MD`.
+  - Importati 327 movimenti: Poste 292 (dal 07/12/2021 al 06/12/2022), Fineco 25 (2014), Intesa 10 (dal 19/01/2015 al 27/01/2016). Il file Poste di febbraio 2022 (13 righe) era già tutto in quello annuale. Fineco e Intesa quadrano con i saldi della banca; i file di Poste non danno i saldi.
+  - Decisioni dell'utente: una tabella per conto e una chiave univoca per ogni movimento; nomi secondo le regole Access.
+  - Collaudo: 46 prove OK su una copia; scanner: 45 oggetti conformi su 45. Catalogo: aggiunti `BANC`, `PST`, `FNC`, `INT`. `.gitignore` di `04_CASA`: escluse le cartelle `XLS`.

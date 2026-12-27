@@ -1,0 +1,25 @@
+# 04_CASA - spese di casa
+
+Gestisce le spese di casa: IMU, TARI, bolli auto, assicurazioni e tutte le altre. Per ora in Access; poi in SQLite e Rust, quando il gestore è collaudato (regole 6.2 e 6.7).
+
+| File | Cosa è |
+|---|---|
+| `MDB\04_CASA_DATI.mdb` | il **proprietario**: tutte le tabelle, divise per micro |
+| `MDB\04_CASA_GE.mdb` | il **gestore**: si apre questo. Collegamenti, 29 query, finestra unica con menu dei servizi e pagine (regola 5.2.13), 2 report; nessun dato |
+| `MDB\04_CASA_BENI_REGOLE.csv` | regole che assegnano area e bene allo storico (dati personali, fuori da git) |
+| `ACCESS_SRC\01_CREA_DATI.ps1` | crea il proprietario e importa lo storico. `-Ricrea` lo rifà da capo: **si perde ciò che è stato scritto dopo** |
+| `ACCESS_SRC\02_CREA_GE.ps1` | crea il gestore dai sorgenti (`P04_CASA_QUERY.sql`, moduli `.bas`); si può rifare quando si vuole |
+| `ACCESS_SRC\03_COLLAUDO.ps1` | 56 prove su una copia; i dati veri non si toccano |
+
+## Tabelle
+| Tabella | Contenuto |
+|---|---|
+| `P04_SPES_TB01_MOVIMENTI` | registro unico di spese ed entrate. `AREA` = SPES, IMU, TARI, BOLL, ASSI; `ID_ORIGINE` = numero nel vecchio database |
+| `P04_SPES_TB02_CATEGORIE`, `TB03_BENI`, `TB04_TIPI_OPER` | codici di spesa con gruppo; automobili e immobili; tipi di operazione |
+| `P04_IMU_TB01_RATE`, `P04_TARI_TB01_RATE`, `P04_BOLL_TB01_BOLLI`, `P04_ASSI_TB01_POLIZZE` | rate e scadenze: anno, bene, rata, importo, pagata |
+
+## Uso
+- **Registra pagamento**: scrive il movimento e segna la rata pagata, tutto o niente. **Prepara anno**: copia le rate dell'anno prima.
+- Niente si elimina: si toglie la spunta ad Attivo. La ricerca vale per tutti gli anni. `F11` mostra gli oggetti di Access.
+- Gestore e proprietario stanno nella stessa cartella: se la cartella si sposta, il gestore si ricollega da solo.
+- Una modifica a query, maschere o codice si fa in `ACCESS_SRC` e si rigenera il gestore, non dentro Access.

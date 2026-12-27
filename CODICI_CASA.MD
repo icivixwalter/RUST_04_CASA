@@ -1,6 +1,6 @@
 # CODICI_CASA - Spese di casa
 
-> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-19 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
+> GENERATO da BAT\GENERA_RACCORDI.ps1 il 2026-12-24 dal catalogo 03_CODICI\CODICI.csv. Non modificare a mano: si cambia il csv e si rigenera.
 
 | Campo | Valore |
 |---|---|
@@ -10,7 +10,7 @@
 | Profondita | 1 |
 | Cartella | 04_CASA |
 | Crate | casa |
-| Database Access | (nessuno) |
+| Database Access | 04_CASA_DATI.mdb |
 | Stato | ATTIVO |
 | Prefisso oggetti Access | P04_CASA_ |
 | Mappa | [..\01_MAPPE\MAPPA_GENERALE.html#04_CASA](..\01_MAPPE\MAPPA_GENERALE.html#04_CASA) |
@@ -23,6 +23,7 @@
 | IMU | Gestione spese IMU | casa_imu | PROPOSTO |
 | SPES | Spese generali (enel, gas, acqua, condominio) | casa_spes | PROPOSTO |
 | TARI | Gestione spese TARI | casa_tari | ATTIVO |
+| BANC | Conti bancari: movimenti delle banche dai file scaricati | casa_banc | PROPOSTO |
 
 ## Tabelle e oggetti di servizio
 

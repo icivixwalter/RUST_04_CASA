@@ -18,7 +18,7 @@ use egui_custom::prelude::reflect::*;
 #[derive(Default, Clone, Debug, PartialEq, FieldValues)]
 #[backend_sea_orm(module = tari_rate, generate, table = "04_TARI_TB01_RATE", no_sync)]
 #[form_name("Rate TARI")]
-#[record(name = "Rata", feminine)]
+#[display_row(name = "Rata", feminine)]
 #[group_validation(mandatory_when("pagata", true, "data_pagamento"))]
 pub struct RataTari {
     /// Chiave della riga, assegnata dal database.

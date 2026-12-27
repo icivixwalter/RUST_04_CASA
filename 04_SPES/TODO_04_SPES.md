@@ -1,10 +1,9 @@
 # TODO - SPES
 
-Aggiornato: 2026-12-15
+Aggiornato: 2026-12-23
 
 ## ATTIVE
-- Nessuna.
+- Nessuna: il database delle spese è quello del macro (`04_CASA\TODO_04_CASA.md`).
 
 ## TODO (in ordine)
-1. Provare a video il database `MDB\04_SPES_GE_CASA.mdb` (oggetti rinominati `P04_SPES_` il 2026-12-15): dettagli e decisioni aperte nel `TODO.md` della radice, ACCESS E SQLITE, punto 4.
-2. Scrivere lo scopo (2 righe) nel `README_<COD>.MD` del livello (dal 2026-12-15 non ci sono più `CLAUDE.md` nei livelli).
+1. Micro Rust `casa_spes`: dopo il collaudo del gestore Access e la copia in SQLite.
