@@ -14,8 +14,8 @@ pub mod database;
 pub mod finestra;
 pub mod griglia;
 pub mod lingua;
-// privato: la derive FieldValues genera accanto alla struct il modulo SeaORM `tari_rate`, senza commenti `///`;
-// fuori dal crate si espone solo la riga, così il controllo dei commenti resta acceso su tutto il resto
+// privati: fuori dal crate si espone solo la riga
 mod rata;
+mod tari_rate;
 
 pub use rata::{RataTari, anno_corrente};

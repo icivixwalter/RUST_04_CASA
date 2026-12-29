@@ -1,5 +1,6 @@
 # DONE - TARI
 
+- 2026-12-29 - **Adattato a `egui_custom` `f8818ed3`:** la libreria genera la tabella solo se il suo nome può essere anche un nome Rust, e il nostro comincia con una cifra; la tabella ora è descritta in `src\tari_rate.rs`, nome e colonne invariati. Il genere di "Rata" sta in `NomiTari` (`src\lingua.rs`).
 - 2026-12-19 - **Database del macro:** TARI usa `50_SQLI\DATI\04_CASA.sqlite` (un database per macro, decisione dell'utente, regola 6.1); file dati rinominato da `04_TARI.sqlite`, tabella `04_TARI_TB01_RATE` invariata. Collaudo del workspace verde.
 - 2026-12-17 - **F7 micro pilota** (scelte dell'utente: rate come tabella, SQLite di `egui_custom`, dipendenza diretta, libreria + eseguibile): tabella `RataTari` (`04_TARI_TB01_RATE`, anno + rata unici, data di pagamento obbligatoria se pagata, cestino), database `50_SQLI\DATI\04_TARI.sqlite` trovato risalendo alla radice, finestra `FinestraTari` con `CustomTable`, testi in italiano, eseguibile `tari`, `README_TARI.MD`. Collaudo: `fmt`, `clippy -D warnings` e `test` del workspace verdi (2 test del micro); eseguibile avviato: finestra aperta, database creato, riga nel log. Prova a video con dati veri da fare (`TODO_04_TARI.md`).
 - 2026-12-12 - creato dal modello `02_BASE\TEMPLATE_MICRO` (`BAT\NUOVO_MICRO.ps1`) - crate `casa_tari`

@@ -9,7 +9,7 @@
 //! crea la tabella o aggiunge le colonne nuove, senza cancellare i dati. [`collega`] passa poi la connessione
 //! a `egui_custom`, che la usa per leggere e scrivere le righe.
 
-use crate::rata::tari_rate;
+use crate::tari_rate;
 use base_err::{Errore, Risultato};
 use egui_custom::prelude::set_database_connections;
 use sea_orm::{ConnectOptions, Database, DatabaseConnection};

@@ -12,7 +12,7 @@ use egui_custom::prelude::{Backend, CurrencyFormat, Money};
 use sea_orm::{ConnectionTrait, DatabaseConnection, DbBackend, Statement};
 use std::path::PathBuf;
 
-/// Nome della tabella nel database, come lo genera `#[backend_sea_orm(.., table = ..)]`.
+/// Nome della tabella nel database, come in `src\tari_rate.rs`.
 const TABELLA: &str = "04_TARI_TB01_RATE";
 
 /// Cartella temporanea vuota con dentro `50_SQLI`, come la radice del progetto.

@@ -27,7 +27,6 @@ eframe = "0.38"
 # interfaccia comune (96_LIB\96_EGUI): la griglia delle rate per il programma generale (src\griglia.rs)
 lib_egui = { path = "../../96_LIB/96_EGUI", features = ["sea_orm"] }
 chrono = "0.4"
-strum = { version = "0.28", features = ["derive"] }
 pure-rust-locales = "0.8"
 sea-orm = { version = "2", features = ["sqlx-sqlite", "runtime-tokio-rustls", "schema-sync"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

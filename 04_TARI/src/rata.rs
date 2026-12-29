@@ -1,24 +1,26 @@
 //! La tabella delle rate TARI: una riga per ogni rata di un anno.
 //!
 //! La `struct` [`RataTari`] descrive insieme la riga, il form e la tabella SQLite: la derive `FieldValues` di
-//! `egui_custom` ne ricava tabella e form, `#[backend_sea_orm(.., generate)]` genera il modulo SeaORM
-//! [`tari_rate`] con la tabella `04_TARI_TB01_RATE` (nome secondo `97_REGOLE\REGOLE.md`, regola 6.4 Nomi).
-//! Oltre ai campi, la libreria aggiunge le colonne di controllo (`created_at`, `updated_at`...) e del cestino
+//! `egui_custom` ne ricava tabella e form; il modulo SeaORM [`tari_rate`] descrive
+//! la tabella `04_TARI_TB01_RATE` (nome secondo `97_REGOLE\REGOLE.md`, regola 6.4 Nomi).
+//! Oltre ai campi ci sono le colonne di controllo (`created_at`, `updated_at`...) e del cestino
 //! (`deleted_at`, `deleted_by`): una riga eliminata va nel cestino e si può recuperare (regola d'oro 7).
-//! Senza sincronizzazione (`no_sync`): il database è solo locale.
+//! Senza le colonne di sincronizzazione: il database è solo locale.
 
+use crate::lingua::NomiTari;
+use crate::tari_rate;
 use chrono::{Datelike, Local, NaiveDate};
-use egui_custom::prelude::Money;
 use egui_custom::prelude::reflect::*;
+use egui_custom::prelude::{DatabaseBackend, Money};
 
 /// Una rata della TARI.
 ///
 /// La coppia anno + rata è unica nel database (`#[unique(key = "anno_rata")]`): la stessa rata dello stesso anno
 /// non si può inserire due volte. Se la rata è segnata come pagata, la data di pagamento è obbligatoria.
 #[derive(Default, Clone, Debug, PartialEq, FieldValues)]
-#[backend_sea_orm(module = tari_rate, generate, table = "04_TARI_TB01_RATE", no_sync)]
+#[backend(DatabaseBackend::new(tari_rate::Entity))]
 #[form_name("Rate TARI")]
-#[display_row(name = "Rata", feminine)]
+#[display_row(name = NomiTari::Rata)]
 #[group_validation(mandatory_when("pagata", true, "data_pagamento"))]
 pub struct RataTari {
     /// Chiave della riga, assegnata dal database.
