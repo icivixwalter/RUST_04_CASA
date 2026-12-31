@@ -42,6 +42,7 @@ Public Function CostruisciTutto() As String
         Griglia "P04_" & m & "_TB01_Frm_01_RATE", "P04_" & m & "_TB01_QrySlc_01_RATE", Split("ANNO|Anno|1.4|N~ID_BENE|Bene|3.2" & COMBO_BENI & "~RATA|Rata|1.2|N~SCADENZA|Scadenza|2.4|D~IMPORTO|Importo|2.4|E~" & extra & "PAGATA|Pagata|1.5|K~DATA_PAGAMENTO|Pagata il|2.4|D~NOTE|Note|6|T~ATTIVO|Attivo|1.3|K", "~"), True, True
     Next
     MascheraPrincipale
+    MascheraHelp
     ReportTabella "P04_SPES_TB01_Rpt_01_TOTALI_ANNO", "P04_SPES_TB01_QrySlc_03_TOTALI_PER_VOCE", "=""Spese di casa - totali per voce, anno "" & fAnno()", _
         Array("GRUPPO|Gruppo|3.5|T", "COD_SPESA|Codice|3|T", "DESCRIZIONE|Descrizione|8|T", "NUMERO|Numero|1.5|N", "TOTALE|Totale|2.6|E"), False
     ReportTabella "P04_SPES_TB01_Rpt_02_CONFRONTO_ANNI", "P04_SPES_TB01_QrySlc_04_CONFRONTO_ANNI", "=""Spese di casa - confronto degli anni""", ColonneAnni(), True
@@ -151,9 +152,11 @@ Private Sub MascheraPrincipale()
     c.Name = "txtCerca": c.AfterUpdate = "=CambiaCerca()": c.ControlTipText = "Cerca in codice, descrizione, riferimento e note di tutti gli anni"
     Pulsante f, acHeader, "cmdAzzera", "Azzera", "=AzzeraCerca()", 17.2, 0.25, 1.8
     Etichetta f, acHeader, "Stampa", 19.3, 0.35, 1.5, 0.5, vbWhite, 10
-    Set c = CreateControl(f.Name, acComboBox, acHeader, "", "", cm(20.9), cm(0.3), cm(3.8), cm(0.6))
+    Set c = CreateControl(f.Name, acComboBox, acHeader, "", "", cm(20.9), cm(0.3), cm(3), cm(0.6))
     c.Name = "cboStampa": c.RowSourceType = "Value List": c.ColumnCount = 2: c.ColumnWidths = "0;" & cm(6): c.ListWidth = cm(6): c.LimitToList = True: c.AfterUpdate = "=StampaScelta()"
-    Pulsante f, acHeader, "cmdExcel", "Excel", "=CmdExcel()", 25.1, 0.25, 1.6
+    Pulsante f, acHeader, "cmdExcel", "Excel", "=CmdExcel()", 24.2, 0.25, 1.5
+    Pulsante f, acHeader, "cmdHelp", "?", "=HelpApri()", 25.9, 0.25, 0.8
+    f!cmdHelp.FontBold = True: f!cmdHelp.FontSize = 12: f!cmdHelp.ControlTipText = "Aiuto collegato al gestore"
     Pulsante f, acHeader, "cmdChiudi", "Chiudi", "=CmdChiudi()", 26.8, 0.25, 1.8
     Set c = CreateControl(f.Name, acTextBox, acHeader, "", "", cm(0.3), cm(1.2), cm(28.3), cm(0.55))
     c.Name = "txtRiepilogo": c.ControlSource = "=fRiepilogo()": c.BackStyle = 0: c.BorderStyle = 0: c.ForeColor = AZZURRO: c.Locked = True: c.TabStop = False: c.FontSize = 10
@@ -202,6 +205,34 @@ Private Sub MascheraPrincipale()
     Sotto f, "sfCategorie", "P04_SPES_TB02_Frm_01_CATEGORIE", t.Pages(9).Name, 0.5, 8.1, 28, 6.9, acVerticalAnchorBoth
     f.OnLoad = "=Avvio()"
     Salva acForm, f.Name, "P04_CASA_TB00_Frm_01_GESTIONE"
+End Sub
+
+' Finestra dell'help (regola 5.2.14): resta aperta accanto al gestore; il codice sta in P04_CASA_TB00_Mdl_03_HELP
+Private Sub MascheraHelp()
+    Dim f As Form, c As Control, n As Variant, p() As String
+    mPasso = "help"
+    Set f = CreateForm()
+    f.Caption = "Aiuto - Spese di casa": f.DefaultView = 0: f.PopUp = True: f.Width = cm(13): f.Section(acDetail).Height = cm(15): f.Section(acDetail).BackColor = GRIGIO
+    f.RecordSelectors = False: f.NavigationButtons = False: f.DividingLines = False: f.ScrollBars = 0
+    Etichetta f, acDetail, "Cerca", 0.2, 0.25, 1.3, 0.5, BLU, 10
+    ' nome|tipo|x|y|larghezza|altezza
+    For Each n In Array("txtFiltro|T|1.6|0.2|9.6|0.6", "lstServizi|L|0.2|1.6|7.6|3", "lstVoci|L|0.2|4.8|12.6|4.4", "txtVoce|T|0.2|9.4|12.6|0.65", "txtCambia|T|3.4|10.2|2|0.5", "txtTesto|T|0.2|11.5|12.6|3.3")
+        p = Split(n, "|")
+        Set c = CreateControl(f.Name, IIf(p(1) = "L", acListBox, acTextBox), acDetail, "", "", cm(Val(p(2))), cm(Val(p(3))), cm(Val(p(4))), cm(Val(p(5))))
+        c.Name = p(0): c.FontSize = 10
+        If p(1) = "T" And p(0) <> "txtFiltro" Then c.Locked = True
+    Next
+    f!txtFiltro.OnChange = "=HelpScrive()": f!txtFiltro.ControlTipText = "Una o più parole, anche a metà"
+    f!lstServizi.RowSource = "SELECT ATTIVITA FROM HELP_TbVOCI GROUP BY ATTIVITA ORDER BY Min(ID)": f!lstServizi.AfterUpdate = "=HelpServizio([lstServizi])"
+    f!lstVoci.ColumnCount = 3: f!lstVoci.ColumnWidths = "0;" & cm(4.6) & ";" & cm(7.4): f!lstVoci.BoundColumn = 1: f!lstVoci.FontSize = 9: f!lstVoci.AfterUpdate = "=HelpVoce([lstVoci])"
+    f!txtVoce.FontSize = 12: f!txtVoce.FontBold = True: f!txtCambia.FontBold = True: f!txtTesto.ScrollBars = 2
+    Pulsante f, acDetail, "cmdPulisci", "X", "=HelpPulisci()", 11.4, 0.15, 1.4
+    Pulsante f, acDetail, "cmdApri", "Apri nel gestore", "=HelpApriServizio()", 8.2, 1.6, 4.6
+    Etichetta(f, acDetail, " ", 0.2, 0.95, 12.6, 0.5, BLU, 9).Name = "lblTrovate"
+    Etichetta f, acDetail, "Cambia i dati?", 0.2, 10.25, 3.1, 0.5, BLU, 10
+    Etichetta(f, acDetail, " ", 0.2, 10.85, 12.6, 0.5, vbBlue, 9).Name = "lblDove"
+    f.OnLoad = "=HelpCarica()": f.OnUnload = "=HelpScolora()": f.OnTimer = "=HelpTimer()": f.TimerInterval = 500
+    Salva acForm, f.Name, "P04_CASA_TB00_Frm_03_HELP"
 End Sub
 
 ' Report a tabella con il totale delle colonne in euro

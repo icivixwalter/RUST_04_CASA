@@ -254,7 +254,7 @@ Private Function NomeArea(ByVal area As String) As String
     NomeArea = Switch(area = "BOLL", "BOLLO", area = "ASSI", "ASSICURAZIONE", True, area)
 End Function
 
-' Copia le rate dell'anno prima nell'anno indicato (scadenza + 1 anno, da pagare); quelle che ci sono gia' restano com'erano
+' Copia le rate dell'anno prima nell'anno indicato, con le note (scadenza + 1 anno, da pagare); quelle che ci sono gia' restano com'erano
 Public Function PreparaAnno(ByVal area As String, ByVal anno As Integer) As Long
     Dim db As DAO.Database, q As DAO.QueryDef
     Set db = CurrentDb
@@ -320,7 +320,7 @@ End Function
 
 Public Function CmdPrepara(ByVal area As String) As Boolean
     On Error GoTo ERR_
-    If MsgBox("Copio le rate del " & fAnno() - 1 & " nel " & fAnno() & ", da pagare e con la scadenza spostata di un anno?", vbQuestion + vbYesNo, "Prepara anno") <> vbYes Then Exit Function
+    If MsgBox("Copio le rate del " & fAnno() - 1 & " nel " & fAnno() & ", con le stesse note, da pagare e con la scadenza spostata di un anno?", vbQuestion + vbYesNo, "Prepara anno") <> vbYes Then Exit Function
     MsgBox "Rate aggiunte: " & PreparaAnno(area, fAnno()), vbInformation, "Prepara anno"
     CmdPrepara = MostraPagina()
     Exit Function

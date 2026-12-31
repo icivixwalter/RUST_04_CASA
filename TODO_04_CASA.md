@@ -10,6 +10,5 @@ Aggiornato: 2026-12-31
 1. Pagina "Da verificare": 89 movimenti, di cui 40 non attivi (solo nel `SORG`, quasi tutti doppioni).
 2. Salvataggio di `04_CASA\MDB` (navigatore `S`): non è compreso nei salvataggi dei crate.
 3. Dopo il collaudo dell'utente: `SQLITE_COPIA.csv` dei micro e copia in `50_SQLI\DATI\04_CASA.sqlite` (regola 6.7). La tabella `04_TARI_TB01_RATE` di Rust non ha l'immobile (`ID_BENE`): va aggiunto, oggi accetta una sola rata per anno e numero.
-4. Help dinamico `?` del gestore (regola 5.2.14): non c'è ancora; deve comprendere *Apri documenti*.
-5. *Prepara anno* non copia le note: con più rate per lo stesso immobile l'anno nuovo non dice di chi sono.
-6. Voci del navigatore per aprire e rigenerare il gestore.
+4. Help dinamico del **proprietario** `04_CASA_DATI.mdb` (regola 5.2.14): quello del gestore c'è dal 2026-12-31.
+5. Voci del navigatore per aprire e rigenerare il gestore.

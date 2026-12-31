@@ -16,7 +16,7 @@ if (-not (Test-Path $Dati)) { throw 'Manca il proprietario: eseguire prima 01_CR
 $tmp = Join-Path $env:TEMP ('CASA_GE_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory $tmp | Out-Null
 $nuovo = Join-Path $tmp 'nuovo.mdb'; $ansi = [Text.Encoding]::GetEncoding(1252)
 $aree = [ordered]@{ IMU = @('P04_IMU_TB01_RATE', '', 'IMPOST'); TARI = @('P04_TARI_TB01_RATE', '', 'IMPOST'); BOLL = @('P04_BOLL_TB01_BOLLI', '', 'BOLLI'); ASSI = @('P04_ASSI_TB01_POLIZZE', 'COMPAGNIA, NUM_POLIZZA, ', 'ASSICURAZ') }
-$MODULO = 'P04_CASA_TB00_Mdl_01_CORE'; $COSTR = 'P04_CASA_TB00_Mdl_02_COSTRUZIONE'
+$MODULO = 'P04_CASA_TB00_Mdl_01_CORE'; $COSTR = 'P04_CASA_TB00_Mdl_02_COSTRUZIONE'; $AIUTO = 'P04_CASA_TB00_Mdl_03_HELP'
 $ok = $false; $acc = New-Object -ComObject Access.Application
 try {
   $acc.Visible = $true              # CreateForm e RunCommand vogliono la finestra
@@ -27,7 +27,17 @@ try {
   $tabelle = @($origine.TableDefs | Where-Object { $_.Name -like 'P04_*' } | ForEach-Object { $_.Name }); $origine.Close()
   foreach ($t in $tabelle) { $td = $db.CreateTableDef($t); $td.Connect = ";DATABASE=$Dati"; $td.SourceTableName = $t; $db.TableDefs.Append($td) }
   Log "tabelle collegate: $($tabelle.Count)"
-  foreach ($m in $MODULO, $COSTR) {
+  # testi dell'help (regola 5.2.14): sono parte del programma, l'unica tabella locale del gestore
+  $db.Execute('CREATE TABLE HELP_TbVOCI (ID LONG CONSTRAINT PK_HELP PRIMARY KEY, ATTIVITA TEXT(60), GRUPPO TEXT(60), VOCE TEXT(80), CAMBIA TEXT(5), TESTO MEMO, PAG LONG, CTL TEXT(80))', 128)
+  $voci = ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'P04_CASA_HELP.json'), [Text.Encoding]::UTF8)); $id = 0
+  $campi = 'ID', 'ATTIVITA', 'GRUPPO', 'VOCE', 'CAMBIA', 'TESTO', 'PAG', 'CTL'; $r = $db.OpenRecordset('HELP_TbVOCI', 2)
+  foreach ($v in $voci) {
+    $id++; $valori = @($id, [string]$v[0], [string]$v[1], [string]$v[2], [string]$v[3], ([string]$v[4]).Replace("`n", "`r`n"), [int]$v[5], [string]$v[6])
+    $r.AddNew(); for ($i = 0; $i -lt 8; $i++) { if ("$($valori[$i])" -ne '') { [void][System.__ComObject].InvokeMember('Value', 'SetProperty', $null, $r.Fields.Item($campi[$i]), @($valori[$i])) } }; $r.Update()
+  }
+  $r.Close(); $r = $null
+  Log "voci dell'help: $id"
+  foreach ($m in $MODULO, $COSTR, $AIUTO) {
     $testo = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "$m.bas")) -replace "`r?`n", "`r`n"
     [IO.File]::WriteAllText("$tmp\$m.txt", $testo, $ansi); $acc.LoadFromText(5, $m, "$tmp\$m.txt")
   }
@@ -47,6 +57,7 @@ try {
   $tipi = @{ QrySlc = 'Query di selezione'; QryIns = 'Query di accodamento'; QryUpd = 'Query di aggiornamento'; Frm = 'Maschera'; Rpt = 'Report'; Mdl = 'Modulo VBA' }
   function Testo($nome) { $p = $nome -split '_', 6; '{0} {1} delle spese di casa ({2})' -f $tipi[$p[3]], ($p[5] -replace '_', ' ').ToLower(), $p[1] }
   foreach ($t in $db.TableDefs) { if ($t.Name -like 'P04_*') { Descrivi $t "Tabella $($t.Name) collegata al proprietario 04_CASA_DATI.mdb" } }
+  Descrivi $db.TableDefs.Item('HELP_TbVOCI') 'Testi dell''help dinamico, da ACCESS_SRC\P04_CASA_HELP.json'
   foreach ($q in $db.QueryDefs) { if ($q.Name -like 'P04_*') { Descrivi $q (Testo $q.Name) } }
   foreach ($c in 'Forms', 'Reports', 'Modules') { foreach ($d in $db.Containers.Item($c).Documents) { if ($d.Name -like 'P04_*') { Descrivi $d (Testo $d.Name) } } }
   $db.Properties.Append($db.CreateProperty('StartupForm', 10, 'P04_CASA_TB00_Frm_01_GESTIONE'))

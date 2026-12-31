@@ -38,7 +38,7 @@ try {
 
   Prova 'le tabelle puntano al proprietario nella stessa cartella' { $x = @($db.TableDefs | Where-Object { $_.Connect -and $_.Connect -ne ";DATABASE=$tmp\04_CASA_DATI.mdb" }); if ($x.Count) { $x[0].Connect } else { $true } }
   Prova 'il codice è compilato' { $acc.IsCompiled }
-  Prova 'nessuna tabella locale con dati nel gestore' { @($db.TableDefs | Where-Object { $_.Name -notlike 'MSys*' -and $_.Name -notlike '~*' -and -not $_.Connect }).Count -eq 0 }
+  Prova 'nessuna tabella locale con dati nel gestore' { @($db.TableDefs | Where-Object { $_.Name -notlike 'MSys*' -and $_.Name -notlike '~*' -and $_.Name -ne 'HELP_TbVOCI' -and -not $_.Connect }).Count -eq 0 }
   foreach ($q in @($db.QueryDefs | Where-Object { $_.Name -like 'P04_*QrySlc*' -and $_.Parameters.Count -eq 0 } | ForEach-Object { $_.Name })) { Prova "query $q" { $r = $db.OpenRecordset($q, 4); $r.Close(); $true } }
 
   $anno = Uno 'SELECT Max(ANNO) FROM P04_SPES_TB01_MOVIMENTI WHERE ATTIVO'
@@ -71,10 +71,10 @@ try {
   $tab = @{ IMU = 'P04_IMU_TB01_RATE'; TARI = 'P04_TARI_TB01_RATE'; BOLL = 'P04_BOLL_TB01_BOLLI'; ASSI = 'P04_ASSI_TB01_POLIZZE' }
   foreach ($a in $tab.Keys) {
     $t = $tab[$a]
-    $db.Execute("INSERT INTO $t (ANNO, ID_BENE, RATA, SCADENZA, IMPORTO, PAGATA, ATTIVO) VALUES (2098, $bene, 1, #2098-06-16#, 100.50, False, True)", 128); $id = Uno "SELECT ID FROM $t WHERE ANNO=2098"
+    $db.Execute("INSERT INTO $t (ANNO, ID_BENE, RATA, SCADENZA, IMPORTO, PAGATA, ATTIVO, [NOTE]) VALUES (2098, $bene, 1, #2098-06-16#, 100.50, False, True, 'NOTA DI PROVA')", 128); $id = Uno "SELECT ID FROM $t WHERE ANNO=2098"
     Prova "$a pagamento: movimento scritto e rata pagata" { $e = $acc.Eval("RegistraPagamento(""$a"", $id, #2098-06-10#)"); if ($e) { return $e }; $mov = Uno "SELECT ID_MOV FROM $t WHERE ID=$id"; (Uno "SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI AS M INNER JOIN $t AS R ON R.ID_MOV=M.ID WHERE M.ID=$mov AND M.USCITE=100.5 AND M.AREA='$a' AND M.ANNO=2098 AND R.PAGATA AND R.DATA_PAGAMENTO=#2098-06-10#") -eq 1 }
     Prova "$a pagata due volte: rifiutata, nessun movimento in più" { $p = Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI'; $e = $acc.Eval("RegistraPagamento(""$a"", $id, #2098-06-10#)"); ($e -ne '') -and ((Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI') -eq $p) }
-    Prova "$a prepara anno: copia da pagare, e la seconda volta niente" { $x = $acc.Eval("PreparaAnno(""$a"", 2099)"); $y = $acc.Eval("PreparaAnno(""$a"", 2099)"); ($x -eq 1) -and ($y -eq 0) -and ((Uno "SELECT Count(*) FROM $t WHERE ANNO=2099 AND NOT PAGATA AND ID_MOV Is Null AND SCADENZA=#2099-06-16#") -eq 1) }
+    Prova "$a prepara anno: copia da pagare con le note, e la seconda volta niente" { $x = $acc.Eval("PreparaAnno(""$a"", 2099)"); $y = $acc.Eval("PreparaAnno(""$a"", 2099)"); ($x -eq 1) -and ($y -eq 0) -and ((Uno "SELECT Count(*) FROM $t WHERE ANNO=2099 AND NOT PAGATA AND ID_MOV Is Null AND SCADENZA=#2099-06-16# AND [NOTE]='NOTA DI PROVA'") -eq 1) }
   }
   Prova 'documenti: ogni pagamento IMU registrato ha il suo zip, e il file c''è' { $r = $db.OpenRecordset("SELECT ID FROM P04_IMU_TB01_RATE WHERE PAGATA AND ANNO<2098", 4); $x = $true; while (-not $r.EOF) { $id = $r.Fields.Item(0).Value; $p = [string]$acc.Eval("DocumentiRata(""IMU"", $id)"); if (-not $p -or -not (Test-Path -LiteralPath $p)) { $x = "rata ${id}: $p" }; $r.MoveNext() }; $r.Close(); $x }
   Prova 'documenti: pulsante in ogni pagina delle rate' { foreach ($a in $tab.Keys) { if ($m.Controls.Item("cmdDocumenti_$a").OnClick -ne "=CmdDocumenti(""$a"")") { return $a } }; $true }
@@ -85,7 +85,27 @@ try {
     $pdf = Join-Path $(if ($Foto) { $Foto } else { $tmp }) "$r.pdf"
     Prova "report $r in PDF" { $acc.DoCmd.OutputTo(3, $r, 'PDF Format (*.pdf)', $pdf, $false); (Get-Item $pdf).Length -gt 5000 }
   }
+  # help dinamico (regola 5.2.14): una pagina, una casella o un pulsante senza la sua voce fa fallire il collaudo
+  $AIUTO = 'P04_CASA_TB00_Frm_03_HELP'
+  Prova 'help: ogni pagina, casella e pulsante ha la sua voce' {
+    for ($i = 0; $i -lt $schede.Pages.Count; $i++) { if ((Uno "SELECT Count(*) FROM HELP_TbVOCI WHERE PAG=$i AND CTL Is Null") -ne 1) { return "pagina $($schede.Pages.Item($i).Caption)" } }
+    foreach ($c in $m.Controls) { if ($c.ControlType -in 104, 111 -or ($c.ControlType -eq 109 -and $c.Visible)) { if ((Uno "SELECT Count(*) FROM HELP_TbVOCI WHERE CTL='$($c.Name)'") -eq 0) { return $c.Name } } }; $true }
+  Prova 'help: si apre con ? e segue la pagina' { [void]$acc.Eval('VaiPagina(2)'); [void]$acc.Eval($m.Controls.Item('cmdHelp').OnClick.Substring(1)); $x = $acc.Forms.Item($AIUTO).Controls.Item('txtVoce').Value; [void]$acc.Eval('VaiPagina(7)'); [void]$acc.Eval('HelpTimer()'); $y = $acc.Forms.Item($AIUTO).Controls.Item('txtVoce').Value; if ("$x|$y" -eq 'IMU|Confronto anni') { $true } else { "$x|$y" } }
+  Prova 'help: ogni voce si mostra, colora e poi rimette i colori' {
+    $h = $acc.Forms.Item($AIUTO); $movPrima = Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI'
+    for ($i = 1; $i -le (Uno 'SELECT Count(*) FROM HELP_TbVOCI'); $i++) {
+      $ctl = Uno "SELECT CTL & '' FROM HELP_TbVOCI WHERE ID=$i"; $p = Uno "SELECT PAG FROM HELP_TbVOCI WHERE ID=$i"; $k = $null
+      if ($ctl) { [void]$acc.Eval('HelpScolora()'); $k = $m.Controls.Item($ctl); $campo = if ($k.ControlType -eq 104) { 'ForeColor' } elseif ($k.ControlType -eq 112) { 'BorderColor' } else { 'BackColor' }; $prima = $k.$campo }
+      [void]$acc.Eval("HelpVoce($i)"); $dove = $h.Controls.Item('lblDove').Caption
+      if ($dove -like 'Non riesco*' -or ($p -ge 0 -and $schede.Value -ne $p)) { return "voce ${i}: $dove" }
+      if ($k) { if ($k.$campo -eq $prima) { return "voce ${i}: $ctl non colorato" }; [void]$acc.Eval('HelpScolora()'); if ($k.$campo -ne $prima) { return "voce ${i}: $ctl resta colorato" } }
+    }
+    (Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI') -eq $movPrima }
+  Prova 'help: scrivendo in Cerca l''elenco si filtra, e la voce scelta porta al suo servizio' { $g = $acc.Forms.Item($AIUTO); $g.SetFocus(); $g.Controls.Item('txtFiltro').SetFocus(); $g.Controls.Item('txtFiltro').Text = 'targa'; $x = $g.Controls.Item('lstVoci').ListCount; [void]$acc.Eval("HelpVoce($($g.Controls.Item('lstVoci').ItemData(0)))"); $s = $g.Controls.Item('lstServizi').Value; [void]$acc.Eval('HelpPulisci()'); if ($x -eq 1 -and $s -eq '5. BENI E CATEGORIE' -and $schede.Value -eq 9) { $true } else { "$x $s" } }
+  Prova 'help: ricerca e Apri nel gestore' { $x = $acc.Eval('HelpFiltra("prepara note")'); $z = $acc.Eval('HelpFiltra("xyzxyz")'); [void]$acc.Eval('HelpServizio("4. TOTALI")'); [void]$acc.Eval('HelpApriServizio()'); if ($x -ge 4 -and $z -eq 0 -and "$($schede.Pages.Item($schede.Value).Tag)" -eq '3') { $true } else { "$x $z $($schede.Value)" } }
+  if ($Foto) { [void]$acc.Eval("HelpVoce($(Uno "SELECT ID FROM HELP_TbVOCI WHERE CTL='cmdPrepara_IMU'"))"); Scatta '10_help_gestore'; $h = [IntPtr]$acc.Forms.Item($AIUTO).Hwnd; $r = New-Object Fin+R; [void][Fin]::GetWindowRect($h, [ref]$r); $b = New-Object Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T); $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc(); [void][Fin]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $g.Dispose(); $b.Save((Join-Path $Foto '11_help.png')); $b.Dispose() }
   Prova 'Chiudi chiude la finestra' { $m.Controls.Item('cmdChiudi').SetFocus(); [void]$acc.Run('CmdChiudi'); -not $acc.CurrentProject.AllForms.Item($F).IsLoaded }
+  Prova 'help: chiuso il gestore si chiude da solo' { Start-Sleep -Milliseconds 1500; -not $acc.CurrentProject.AllForms.Item($AIUTO).IsLoaded }
 }
 finally {
   $db = $null; $m = $null; $schede = $null
