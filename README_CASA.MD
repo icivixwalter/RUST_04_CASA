@@ -9,7 +9,8 @@ Gestisce le spese di casa: IMU, TARI, bolli auto, assicurazioni e tutte le altre
 | `MDB\04_CASA_BENI_REGOLE.csv` | regole che assegnano area e bene allo storico (dati personali, fuori da git) |
 | `ACCESS_SRC\01_CREA_DATI.ps1` | crea il proprietario e importa lo storico. `-Ricrea` lo rifà da capo: **si perde ciò che è stato scritto dopo** |
 | `ACCESS_SRC\02_CREA_GE.ps1` | crea il gestore dai sorgenti (`P04_CASA_QUERY.sql`, moduli `.bas`); si può rifare quando si vuole |
-| `ACCESS_SRC\03_COLLAUDO.ps1` | 56 prove su una copia; i dati veri non si toccano |
+| `ACCESS_SRC\03_COLLAUDO.ps1` | 64 prove su una copia; i dati veri non si toccano |
+| `ACCESS_SRC\04_REGISTRA_IMU.ps1` | scrive rate e movimenti IMU da `MDB\04_CASA_IMU_PAGAMENTI.csv` (dati personali, fuori da git); si può rilanciare, non raddoppia |
 
 ## Tabelle
 | Tabella | Contenuto |
@@ -20,6 +21,7 @@ Gestisce le spese di casa: IMU, TARI, bolli auto, assicurazioni e tutte le altre
 
 ## Uso
 - **Registra pagamento**: scrive il movimento e segna la rata pagata, tutto o niente. **Prepara anno**: copia le rate dell'anno prima.
+- **Apri documenti** (pagine IMU, TARI, bolli, assicurazioni): apre lo zip della rata scelta, con F24, ricevuta e calcolo; non cambia i dati. Il percorso sta nella colonna *Zip documenti* del movimento: doppio clic per aprirlo, si può scrivere a mano. Gli zip IMU stanno in `C:\CASA\TRIBUTI_LOCALI`, nella cartella dell'anno (`IMU_<COMUNE>_<ANNO>_<IMMOBILE>.zip`).
 - Niente si elimina: si toglie la spunta ad Attivo. La ricerca vale per tutti gli anni. `F11` mostra gli oggetti di Access.
 - Gestore e proprietario stanno nella stessa cartella: se la cartella si sposta, il gestore si ricollega da solo.
 - Una modifica a query, maschere o codice si fa in `ACCESS_SRC` e si rigenera il gestore, non dentro Access.

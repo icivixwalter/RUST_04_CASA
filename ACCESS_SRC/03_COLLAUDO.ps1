@@ -76,6 +76,8 @@ try {
     Prova "$a pagata due volte: rifiutata, nessun movimento in più" { $p = Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI'; $e = $acc.Eval("RegistraPagamento(""$a"", $id, #2098-06-10#)"); ($e -ne '') -and ((Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI') -eq $p) }
     Prova "$a prepara anno: copia da pagare, e la seconda volta niente" { $x = $acc.Eval("PreparaAnno(""$a"", 2099)"); $y = $acc.Eval("PreparaAnno(""$a"", 2099)"); ($x -eq 1) -and ($y -eq 0) -and ((Uno "SELECT Count(*) FROM $t WHERE ANNO=2099 AND NOT PAGATA AND ID_MOV Is Null AND SCADENZA=#2099-06-16#") -eq 1) }
   }
+  Prova 'documenti: ogni pagamento IMU registrato ha il suo zip, e il file c''è' { $r = $db.OpenRecordset("SELECT ID FROM P04_IMU_TB01_RATE WHERE PAGATA AND ANNO<2098", 4); $x = $true; while (-not $r.EOF) { $id = $r.Fields.Item(0).Value; $p = [string]$acc.Eval("DocumentiRata(""IMU"", $id)"); if (-not $p -or -not (Test-Path -LiteralPath $p)) { $x = "rata ${id}: $p" }; $r.MoveNext() }; $r.Close(); $x }
+  Prova 'documenti: pulsante in ogni pagina delle rate' { foreach ($a in $tab.Keys) { if ($m.Controls.Item("cmdDocumenti_$a").OnClick -ne "=CmdDocumenti(""$a"")") { return $a } }; $true }
   Prova 'le rate non pagate sono nello scadenzario' { (Uno 'SELECT Count(*) FROM P04_CASA_TB00_QrySlc_02_SCADENZE WHERE ANNO=2099') -eq 4 }
   Prova 'rifiutata una rata pagata senza data' { try { $db.Execute("UPDATE P04_TARI_TB01_RATE SET PAGATA=True WHERE ANNO=2099", 128); 'accettata' } catch { $true } }
   Prova 'rifiutata una rata doppia' { try { $db.Execute("INSERT INTO P04_IMU_TB01_RATE (ANNO, ID_BENE, RATA, SCADENZA, IMPORTO) VALUES (2098, $bene, 1, #2098-06-16#, 1)", 128); 'accettata' } catch { $true } }

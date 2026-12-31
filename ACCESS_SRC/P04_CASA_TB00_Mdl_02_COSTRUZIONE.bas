@@ -27,7 +27,7 @@ Public Function CostruisciTutto() As String
     Dim mov As Variant, m As Variant, extra As String
     mov = Array("DATA_OPER|Data|2.3|D", "ANNO|Anno|1.3|N", "COD_SPESA|Codice|2.8|C|P04_SPES_TB02_QrySlc_02_ELENCO#3#2200;2200;4000", "DESCRIZIONE|Descrizione|6.5|T", _
         "USCITE|Uscite|2.2|E", "ENTRATE|Entrate|2.2|E", "AREA|Area|1.5|V|""SPES"";""IMU"";""TARI"";""BOLL"";""ASSI""", "ID_BENE|Bene|2.8" & COMBO_BENI, _
-        "TIPO_OPER|Operazione|2.4|C|P04_SPES_TB04_QrySlc_01_ELENCO#2#1500;5000", "BANCA|Banca|2.6|T", "NOTE|Note|6|T", "RIFERIMENTO|Riferimento|2.8|T", "VACANZA|Vacanza|3.5|T", _
+        "TIPO_OPER|Operazione|2.4|C|P04_SPES_TB04_QrySlc_01_ELENCO#2#1500;5000", "BANCA|Banca|2.6|T", "ALLEGATO|Zip documenti|5|T", "NOTE|Note|6|T", "RIFERIMENTO|Riferimento|2.8|T", "VACANZA|Vacanza|3.5|T", _
         "DA_VERIFICARE|Da verificare|2|K", "ATTIVO|Attivo|1.3|K")
     GrigliaMov "P04_SPES_TB01_Frm_01_MOVIMENTI", "P04_SPES_TB01_QrySlc_01_MOVIMENTI", mov, True
     GrigliaMov "P04_SPES_TB01_Frm_02_STORICO", "P04_SPES_TB01_QrySlc_02_STORICO", mov, False
@@ -97,6 +97,7 @@ Private Sub Griglia(ByVal nome As String, ByVal origine As String, ByVal colonne
         Set e = CreateControl(f.Name, acLabel, acDetail, c.Name, "", 0, cm(i * 0.6), cm(3.5), cm(0.5))
         e.Caption = p(1)
         c.ColumnWidth = cm(Larg(p(2)))
+        If p(0) = "ALLEGATO" Then c.OnDblClick = "=ApriDocumenti([ALLEGATO])": c.ControlTipText = "Doppio clic: apre lo zip o il documento"
         If p(0) = "ANNO" And aggiungi Then c.DefaultValue = "=fAnno()"
     Next
     If modifica Then f.BeforeUpdate = "=TimbraModifica([Form])"
@@ -183,6 +184,8 @@ Private Sub MascheraPrincipale()
         Etichetta f, acDetail, "Rate e scadenze", 0.5, 1.25, 6, 0.6, BLU, 11, p
         Pulsante f, acDetail, "cmdPaga_" & m, "Registra pagamento", "=CmdPaga(""" & m & """)", 7, 1.2, 4, p
         Pulsante f, acDetail, "cmdPrepara_" & m, "Prepara anno", "=CmdPrepara(""" & m & """)", 11.2, 1.2, 3.2, p
+        Pulsante f, acDetail, "cmdDocumenti_" & m, "Apri documenti", "=CmdDocumenti(""" & m & """)", 14.6, 1.2, 3.4, p
+        f.Controls("cmdDocumenti_" & m).ControlTipText = "Apre lo zip con F24, ricevuta e calcolo della rata scelta. Non cambia i dati"
         Sotto f, "sfRate_" & m, "P04_" & m & "_TB01_Frm_01_RATE", p, 0.5, 2.1, 28, 5, acVerticalAnchorTop
         Etichetta f, acDetail, "Pagamenti di tutti gli anni", 0.5, 7.4, 8, 0.6, BLU, 11, p
         Set c = CreateControl(f.Name, acTextBox, acDetail, p, "", cm(9), cm(7.4), cm(1.5), cm(0.5))

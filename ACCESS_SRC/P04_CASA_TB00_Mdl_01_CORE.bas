@@ -283,6 +283,41 @@ ERR_:
     MsgBox "Pagamento non registrato: " & Err.Description, vbExclamation, "Spese di casa"
 End Function
 
+' Percorso dei documenti di una rata: sta nel movimento del pagamento (ALLEGATO). "" = non c'e'
+Public Function DocumentiRata(ByVal area As String, ByVal idRata As Long) As String
+    Dim q As DAO.QueryDef, rs As DAO.Recordset
+    Set q = CurrentDb.QueryDefs("P04_" & area & "_TB01_QrySlc_02_RATA")
+    q.Parameters("pId") = idRata
+    Set rs = q.OpenRecordset(dbOpenSnapshot)
+    If Not rs.EOF Then DocumentiRata = Nz(DLookup("ALLEGATO", "P04_SPES_TB01_MOVIMENTI", "ID=" & Nz(rs!ID_MOV, 0)), "")
+    rs.Close
+End Function
+
+' Apre lo zip (o il documento) con il programma di Windows; se manca lo dice
+Public Function ApriDocumenti(ByVal percorso As Variant) As Boolean
+    Dim s As String
+    On Error GoTo ERR_
+    s = Trim(Nz(percorso, ""))
+    If Len(s) = 0 Then MsgBox "Nessun documento collegato. Il percorso dello zip si scrive nella colonna Zip documenti del pagamento.", vbInformation, "Spese di casa": Exit Function
+    If Not CreateObject("Scripting.FileSystemObject").FileExists(s) Then MsgBox "Il file non c'e': " & s, vbExclamation, "Spese di casa": Exit Function
+    Shell "explorer.exe """ & s & """", vbNormalFocus
+    ApriDocumenti = True
+    Exit Function
+ERR_:
+    MsgBox "Documenti non aperti: " & Err.Description, vbExclamation, "Spese di casa"
+End Function
+
+Public Function CmdDocumenti(ByVal area As String) As Boolean
+    Dim f As Form
+    On Error GoTo ERR_
+    Set f = Forms(FRM).Controls("sfRate_" & area).Form
+    If f.NewRecord Or IsNull(f!ID) Then MsgBox "Scegliere prima una rata.", vbInformation, "Spese di casa": Exit Function
+    CmdDocumenti = ApriDocumenti(DocumentiRata(area, f!ID))
+    Exit Function
+ERR_:
+    MsgBox "Documenti non aperti: " & Err.Description, vbExclamation, "Spese di casa"
+End Function
+
 Public Function CmdPrepara(ByVal area As String) As Boolean
     On Error GoTo ERR_
     If MsgBox("Copio le rate del " & fAnno() - 1 & " nel " & fAnno() & ", da pagare e con la scadenza spostata di un anno?", vbQuestion + vbYesNo, "Prepara anno") <> vbYes Then Exit Function
