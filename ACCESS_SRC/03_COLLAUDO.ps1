@@ -8,7 +8,8 @@
 param([string]$Foto = '', [string]$Mdb = '')     # -Mdb <cartella>: prova un gestore costruito altrove
 $ErrorActionPreference = 'Stop'
 if (-not $Mdb) { $Mdb = Join-Path (Split-Path -Parent $PSScriptRoot) 'MDB' }
-$tmp = Join-Path $env:TEMP ('CASA_TEST_' + [guid]::NewGuid().ToString('N')); New-Item -ItemType Directory $tmp | Out-Null
+$base = Join-Path $env:TEMP ('CASA_TEST_' + [guid]::NewGuid().ToString('N')); $tmp = Join-Path $base 'MDB'; New-Item -ItemType Directory $tmp, "$base\ACCESS_SRC" | Out-Null
+Copy-Item (Join-Path $PSScriptRoot 'HELP_SINONIMI.csv') "$base\ACCESS_SRC"      # le prove scrivono in questa copia
 Copy-Item (Join-Path $Mdb '04_CASA_DATI.mdb'), (Join-Path $Mdb '04_CASA_GE.mdb') $tmp
 $script:ko = 0; $script:n = 0
 function Prova($nome, [scriptblock]$cosa) {
@@ -38,7 +39,7 @@ try {
 
   Prova 'le tabelle puntano al proprietario nella stessa cartella' { $x = @($db.TableDefs | Where-Object { $_.Connect -and $_.Connect -ne ";DATABASE=$tmp\04_CASA_DATI.mdb" }); if ($x.Count) { $x[0].Connect } else { $true } }
   Prova 'il codice è compilato' { $acc.IsCompiled }
-  Prova 'nessuna tabella locale con dati nel gestore' { @($db.TableDefs | Where-Object { $_.Name -notlike 'MSys*' -and $_.Name -notlike '~*' -and $_.Name -ne 'HELP_TbVOCI' -and -not $_.Connect }).Count -eq 0 }
+  Prova 'nessuna tabella locale con dati nel gestore' { @($db.TableDefs | Where-Object { $_.Name -notlike 'MSys*' -and $_.Name -notlike '~*' -and $_.Name -notlike 'HELP_Tb*' -and -not $_.Connect }).Count -eq 0 }
   foreach ($q in @($db.QueryDefs | Where-Object { $_.Name -like 'P04_*QrySlc*' -and $_.Parameters.Count -eq 0 } | ForEach-Object { $_.Name })) { Prova "query $q" { $r = $db.OpenRecordset($q, 4); $r.Close(); $true } }
 
   $anno = Uno 'SELECT Max(ANNO) FROM P04_SPES_TB01_MOVIMENTI WHERE ATTIVO'
@@ -103,6 +104,18 @@ try {
     (Uno 'SELECT Count(*) FROM P04_SPES_TB01_MOVIMENTI') -eq $movPrima }
   Prova 'help: scrivendo in Cerca l''elenco si filtra, e la voce scelta porta al suo servizio' { $g = $acc.Forms.Item($AIUTO); $g.SetFocus(); $g.Controls.Item('txtFiltro').SetFocus(); $g.Controls.Item('txtFiltro').Text = 'targa'; $x = $g.Controls.Item('lstVoci').ListCount; [void]$acc.Eval("HelpVoce($($g.Controls.Item('lstVoci').ItemData(0)))"); $s = $g.Controls.Item('lstServizi').Value; [void]$acc.Eval('HelpPulisci()'); if ($x -eq 1 -and $s -eq '5. BENI E CATEGORIE' -and $schede.Value -eq 9) { $true } else { "$x $s" } }
   Prova 'help: ricerca e Apri nel gestore' { $x = $acc.Eval('HelpFiltra("prepara note")'); $z = $acc.Eval('HelpFiltra("xyzxyz")'); [void]$acc.Eval('HelpServizio("4. TOTALI")'); [void]$acc.Eval('HelpApriServizio()'); if ($x -ge 4 -and $z -eq 0 -and "$($schede.Pages.Item($schede.Value).Tag)" -eq '3') { $true } else { "$x $z $($schede.Value)" } }
+  # ricerca a domanda, elenco completo e sinonimi: le prove passano dalla casella Cerca, come l'utente
+  foreach ($d in "come pago l'imu?|Registra pagamento (IMU)", 'ho pagato il bollo|Registra pagamento (Bolli auto)', 'spazzatura|TARI', 'che cosa devo pagare|Scadenze', 'quanto ho speso in un anno|Totali per voce', 'esportare|Excel', 'imu xyzxyz|IMU') {
+    Prova "help: domanda $d" { $q, $atteso = $d -split '\|'; $g = $acc.Forms.Item($AIUTO); $g.SetFocus(); $g.Controls.Item('txtFiltro').SetFocus(); $g.Controls.Item('txtFiltro').Text = $q; $x = $g.Controls.Item('txtVoce').Value; if ($x -eq $atteso -and $g.Controls.Item('lstVoci').Column(2, 0) -eq $atteso) { $true } else { "$x / $($g.Controls.Item('lstVoci').Column(2, 0))" } } }
+  Prova 'help: TUTTI GLI ARGOMENTI mostra ogni voce e resta scelto' { $g = $acc.Forms.Item($AIUTO); [void]$acc.Eval('HelpServizio("TUTTI GLI ARGOMENTI")'); $x = $g.Controls.Item('lstVoci').ListCount; [void]$acc.Eval("HelpVoce($(Uno "SELECT ID FROM HELP_TbVOCI WHERE VOCE='TARI'"))"); $y = $g.Controls.Item('lstServizi').Value; if ($x -eq (Uno 'SELECT Count(*) FROM HELP_TbVOCI') -and $y -eq 'TUTTI GLI ARGOMENTI' -and $g.Controls.Item('txtVoce').Value -eq 'TARI') { $true } else { "$x $y" } }
+  Prova 'help: ogni sinonimo trova la sua voce' { $r = $db.OpenRecordset('HELP_QrySlc03_FILE', 4); $ko = @(); while (-not $r.EOF) { $s = $r.Fields.Item('SINONIMO').Value; $v = $r.Fields.Item('VOCE').Value; [void]$acc.Run('HelpCerca', [ref]$s); if ((Uno "SELECT Count(*) FROM HELP_QrySlc04_TROVATE WHERE VOCE='$($v.Replace("'","''"))'") -eq 0) { $ko += "$s > $v" }; $r.MoveNext() }; $r.Close(); if ($ko) { $ko -join ', ' } else { $true } }
+  Prova 'help: la griglia dei sinonimi si apre, si espande e si chiude scrivendo' { $g = $acc.Forms.Item($AIUTO); [void]$acc.Eval('HelpPulisci()'); [void]$acc.Eval('HelpSinonimi()'); $sf = $g.Controls.Item('sfSinonimi'); $x = $sf.Visible; $n = $sf.Form.RecordsetClone; $n.MoveLast(); $y = $n.RecordCount; [void]$acc.Eval('HelpEspandi(True)'); [void]$acc.Eval('HelpEspandi(False)'); $g.Controls.Item('txtFiltro').SetFocus(); $g.Controls.Item('txtFiltro').Text = 'tari'; if ($x -and $y -eq (Uno 'SELECT Count(*) FROM HELP_TbVOCI') -and -not $sf.Visible -and $g.Controls.Item('lstVoci').Visible) { $true } else { "$x $y $($sf.Visible)" } }
+  Prova 'help: un sinonimo nuovo si trova subito, va nel file e si rilegge' {
+    $n = $acc.Run('HelpSinLeggi'); $db.Execute("INSERT INTO HELP_TbSINONIMI (VOCE_ID, SINONIMO) SELECT ID, 'pappagallo; verde' FROM HELP_TbVOCI WHERE VOCE='TARI'", 128); [void]$acc.Run('HelpSinSalva')
+    [IO.File]::AppendAllText("$base\ACCESS_SRC\HELP_SINONIMI.csv", "X;Y;VOCE TOLTA;prova`r`n"); $m = $acc.Run('HelpSinLeggi'); $q = 'pappagalli'; $x = $acc.Run('HelpCerca', [ref]$q); $v = Uno 'SELECT VOCE FROM HELP_QrySlc04_TROVATE'
+    $db.Execute("DELETE FROM HELP_TbSINONIMI WHERE SINONIMO LIKE 'pappagallo*'", 128); [void]$acc.Run('HelpSinSalva'); $f = [IO.File]::ReadAllText("$base\ACCESS_SRC\HELP_SINONIMI.csv")
+    if ($m -eq $n + 1 -and $x -eq 1 -and $v -eq 'TARI' -and $f -notmatch 'pappagallo' -and $f -match 'VOCE TOLTA') { $true } else { "$n $m $x $v" } }
+  if ($Foto) { [void]$acc.Eval('HelpSinonimi()'); [void]$acc.Eval('HelpEspandi(True)'); Start-Sleep 1; $h = [IntPtr]$acc.Forms.Item($AIUTO).Hwnd; $r = New-Object Fin+R; [void][Fin]::GetWindowRect($h, [ref]$r); $b = New-Object Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T); $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc(); [void][Fin]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $g.Dispose(); $b.Save((Join-Path $Foto '12_sinonimi.png')); $b.Dispose(); [void]$acc.Eval('HelpPulisci()') }
   if ($Foto) { [void]$acc.Eval("HelpVoce($(Uno "SELECT ID FROM HELP_TbVOCI WHERE CTL='cmdPrepara_IMU'"))"); Scatta '10_help_gestore'; $h = [IntPtr]$acc.Forms.Item($AIUTO).Hwnd; $r = New-Object Fin+R; [void][Fin]::GetWindowRect($h, [ref]$r); $b = New-Object Drawing.Bitmap ($r.Ri - $r.L), ($r.B - $r.T); $g = [Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc(); [void][Fin]::PrintWindow($h, $dc, 2); $g.ReleaseHdc($dc); $g.Dispose(); $b.Save((Join-Path $Foto '11_help.png')); $b.Dispose() }
   Prova 'Chiudi chiude la finestra' { $m.Controls.Item('cmdChiudi').SetFocus(); [void]$acc.Run('CmdChiudi'); -not $acc.CurrentProject.AllForms.Item($F).IsLoaded }
   Prova 'help: chiuso il gestore si chiude da solo' { Start-Sleep -Milliseconds 1500; -not $acc.CurrentProject.AllForms.Item($AIUTO).IsLoaded }
@@ -111,7 +124,7 @@ finally {
   $db = $null; $m = $null; $schede = $null
   try { $acc.CloseCurrentDatabase() } catch {}; try { $acc.Quit(2) } catch {}
   [void][Runtime.InteropServices.Marshal]::ReleaseComObject($acc); $acc = $null; [GC]::Collect(); [GC]::WaitForPendingFinalizers()
-  Start-Sleep -Milliseconds 500; Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Milliseconds 500; Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
 }
 "ESITO: $(if ($script:ko) { "ERRORE, $($script:ko) prove fallite su $($script:n)" } else { "OK, $($script:n) prove" })"
 exit [int]($script:ko -gt 0)

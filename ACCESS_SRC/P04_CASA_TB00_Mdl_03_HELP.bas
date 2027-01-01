@@ -7,6 +7,7 @@ Option Explicit
 ' =====================================================================
 Private Const FRM As String = "P04_CASA_TB00_Frm_01_GESTIONE"
 Private Const HLP As String = "P04_CASA_TB00_Frm_03_HELP"
+Private Const TUTTI As String = "TUTTI GLI ARGOMENTI"
 Private mPag As Integer          ' pagina del gestore vista l'ultima volta
 Private mCol As Collection       ' controlli colorati, con i colori di prima
 
@@ -19,6 +20,7 @@ End Function
 Public Function HelpCarica() As Boolean
     Dim h As Form
     Set h = Forms(HLP): Set mCol = New Collection: mPag = -1
+    HelpSinLeggi
     HelpServizio "IN GENERALE"
     If CurrentProject.AllForms(FRM).IsLoaded Then
         If Forms(FRM).WindowWidth > h.WindowWidth Then h.Move Forms(FRM).WindowLeft + Forms(FRM).WindowWidth - h.WindowWidth, 2600
@@ -41,11 +43,11 @@ Private Sub HelpSegui()
     mPag = p
     n = DLookup("ID", "HELP_TbVOCI", "PAG=" & p & " AND CTL Is Null")
     If IsNull(n) Then Exit Sub
-    HelpServizio DLookup("ATTIVITA", "HELP_TbVOCI", "ID=" & n)
+    If Nz(Forms(HLP)!lstServizi, "") <> TUTTI Then HelpServizio DLookup("ATTIVITA", "HELP_TbVOCI", "ID=" & n)
     Dettaglio CLng(n), False
 End Sub
 
-' Elenco delle voci di un servizio; toglie la ricerca
+' Elenco delle voci di un servizio, o di tutti; toglie la ricerca
 Public Function HelpServizio(ByVal s As Variant) As Boolean
     Dim h As Form
     If IsNull(s) Then Exit Function
@@ -53,32 +55,57 @@ Public Function HelpServizio(ByVal s As Variant) As Boolean
     h!lblTrovate.Tag = "": h!lblTrovate.Caption = "Scegli una voce: il gestore la mostra"
     h!txtFiltro = Null
     h!lstServizi = s
-    h!lstVoci.RowSource = "SELECT ID, GRUPPO, VOCE FROM HELP_TbVOCI WHERE ATTIVITA='" & Replace(s, "'", "''") & "' ORDER BY ID"
+    If s = TUTTI Then h!lstVoci.RowSource = "HELP_QrySlc06_TUTTE" Else h!lstVoci.RowSource = "SELECT ID, GRUPPO, VOCE FROM HELP_TbVOCI WHERE ATTIVITA='" & Replace(s, "'", "''") & "' ORDER BY ID"
     If h!lstVoci.ListCount > 0 Then Dettaglio CLng(h!lstVoci.ItemData(0)), False
     HelpServizio = True
 End Function
 
-' Ricerca a ogni lettera, fra le voci di tutti i servizi: devono esserci tutte le parole scritte
+' Ricerca a ogni lettera, fra le voci di tutti i servizi: anche una domanda (HelpCerca, modulo HELP_Mdl01_SINONIMI)
 Public Function HelpScrive() As Boolean
     HelpScrive = HelpFiltra(Forms(HLP)!txtFiltro.Text) >= 0
 End Function
 
 Public Function HelpFiltra(ByVal testo As String) As Long
-    Dim h As Form, w As Variant, q As String
+    Dim h As Form, n As Long
     Set h = Forms(HLP)
-    For Each w In Split(Trim(testo), " ")
-        If Len(w) > 0 Then q = q & " AND InStr(1, ATTIVITA & ' ' & GRUPPO & ' ' & VOCE & ' ' & TESTO, '" & Replace(w, "'", "''") & "')>0"
-    Next
-    If Len(q) = 0 Then
-        h!lblTrovate.Tag = "": mPag = -1        ' il timer torna alla pagina aperta
+    SinonimiVista False
+    n = HelpCerca(testo)
+    If n < 0 Then                               ' niente da cercare: il timer torna alla pagina aperta
+        If h!lblTrovate.Tag <> "" Then h!lblTrovate.Tag = "": h!lblTrovate.Caption = "Scegli una voce: il gestore la mostra": mPag = -1
         Exit Function
     End If
-    HelpFiltra = DCount("*", "HELP_TbVOCI", Mid(q, 6))
-    h!lblTrovate.Tag = "RICERCA": h!lblTrovate.Caption = "Voci trovate: " & HelpFiltra
-    h!lstVoci.RowSource = "SELECT ID, ATTIVITA, VOCE FROM HELP_TbVOCI WHERE " & Mid(q, 6) & " ORDER BY ID"
+    HelpFiltra = n
+    h!lblTrovate.Tag = "RICERCA"
+    h!lblTrovate.Caption = IIf(n = 0, "Nessuna voce: prova con una parola sola o più corta", "Voci trovate: " & n & ", la migliore in cima")
+    h!lstVoci.RowSource = "HELP_QrySlc04_TROVATE": h!lstVoci.Requery
+    If n > 0 Then Dettaglio HelpPrima(), False Else h!txtVoce = Null: h!txtCambia = Null: h!txtTesto = Null
+End Function
+
+' Pulsante Sinonimi: al posto delle voci la griglia degli argomenti, ognuno con i suoi sinonimi (+ apre, - chiude)
+Public Function HelpSinonimi() As Boolean
+    SinonimiVista Not Forms(HLP)!sfSinonimi.Visible
+    HelpSinonimi = True
+End Function
+
+Private Sub SinonimiVista(ByVal si As Boolean)
+    Dim h As Form, n As Variant
+    Set h = Forms(HLP)
+    If h!sfSinonimi.Visible = si Then Exit Sub
+    h!txtFiltro.SetFocus                        ' un controllo con il cursore non si puo' nascondere
+    For Each n In Array("sfSinonimi", "cmdEspandi", "cmdRiduci"): h.Controls(n).Visible = si: Next
+    For Each n In Array("lstVoci", "txtVoce", "txtCambia", "txtTesto"): h.Controls(n).Visible = Not si: Next
+    h!cmdSinonimi.Caption = IIf(si, "Torna alle voci", "Sinonimi")
+    If si Then h!sfSinonimi.Form.Requery
+End Sub
+
+' Apri tutti e Chiudi tutti
+Public Function HelpEspandi(ByVal si As Boolean) As Boolean
+    Forms(HLP)!sfSinonimi.Form.SubdatasheetExpanded = si
+    HelpEspandi = True
 End Function
 
 Public Function HelpPulisci() As Boolean
+    SinonimiVista False
     HelpPulisci = HelpServizio(Nz(Forms(HLP)!lstServizi, "IN GENERALE"))
 End Function
 
@@ -90,6 +117,7 @@ End Function
 Public Function HelpApriServizio() As Boolean
     Dim s As String
     s = Nz(Forms(HLP)!lstServizi, "")
+    If s = TUTTI Then s = Nz(DLookup("ATTIVITA", "HELP_TbVOCI", "ID=" & Nz(Forms(HLP)!lstVoci, 0)), "")
     If Val(s) = 0 Then Forms(HLP)!lblDove.Caption = "Scegli prima un servizio, da 1 a 5.": Exit Function
     If Occupato() Then Forms(HLP)!lblDove.Caption = "Stai scrivendo una riga: prima salvala o premi Esc.": Exit Function
     HelpApriServizio = ApriServizio(Val(s) - 1)
@@ -104,7 +132,8 @@ Private Sub Dettaglio(ByVal id As Long, ByVal mostra As Boolean)
     HelpScolora
     Set r = CurrentDb.OpenRecordset("SELECT * FROM HELP_TbVOCI WHERE ID=" & id, dbOpenSnapshot)
     If r.EOF Then Exit Sub
-    h!lstVoci = id: h!lstServizi = r!ATTIVITA
+    h!lstVoci = id
+    If Nz(h!lstServizi, "") <> TUTTI Or h!lblTrovate.Tag <> "" Then h!lstServizi = r!ATTIVITA
     h!txtVoce = r!VOCE: h!txtCambia = r!CAMBIA: h!txtTesto = r!TESTO
     h!txtCambia.ForeColor = IIf(Left(r!CAMBIA, 1) = "S", vbRed, 32768)
     h!lblDove.Caption = " "

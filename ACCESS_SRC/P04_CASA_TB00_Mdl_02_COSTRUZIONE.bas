@@ -216,18 +216,24 @@ Private Sub MascheraHelp()
     f.RecordSelectors = False: f.NavigationButtons = False: f.DividingLines = False: f.ScrollBars = 0
     Etichetta f, acDetail, "Cerca", 0.2, 0.25, 1.3, 0.5, BLU, 10
     ' nome|tipo|x|y|larghezza|altezza
-    For Each n In Array("txtFiltro|T|1.6|0.2|9.6|0.6", "lstServizi|L|0.2|1.6|7.6|3", "lstVoci|L|0.2|4.8|12.6|4.4", "txtVoce|T|0.2|9.4|12.6|0.65", "txtCambia|T|3.4|10.2|2|0.5", "txtTesto|T|0.2|11.5|12.6|3.3")
+    For Each n In Array("txtFiltro|T|1.6|0.2|9.6|0.6", "lstServizi|L|0.2|1.6|7.6|3.1", "lstVoci|L|0.2|4.8|12.6|4.4", "txtVoce|T|0.2|9.4|12.6|0.65", "txtCambia|T|3.4|10.2|2|0.5", "txtTesto|T|0.2|11.5|12.6|3.3")
         p = Split(n, "|")
         Set c = CreateControl(f.Name, IIf(p(1) = "L", acListBox, acTextBox), acDetail, "", "", cm(Val(p(2))), cm(Val(p(3))), cm(Val(p(4))), cm(Val(p(5))))
         c.Name = p(0): c.FontSize = 10
         If p(1) = "T" And p(0) <> "txtFiltro" Then c.Locked = True
     Next
-    f!txtFiltro.OnChange = "=HelpScrive()": f!txtFiltro.ControlTipText = "Una o più parole, anche a metà"
-    f!lstServizi.RowSource = "SELECT ATTIVITA FROM HELP_TbVOCI GROUP BY ATTIVITA ORDER BY Min(ID)": f!lstServizi.AfterUpdate = "=HelpServizio([lstServizi])"
+    f!txtFiltro.OnChange = "=HelpScrive()": f!txtFiltro.ControlTipText = "Una domanda o pezzi di parola: come pago l'imu, targa, excel"
+    f!lstServizi.RowSource = "HELP_QrySlc07_SERVIZI": f!lstServizi.AfterUpdate = "=HelpServizio([lstServizi])"
     f!lstVoci.ColumnCount = 3: f!lstVoci.ColumnWidths = "0;" & cm(4.6) & ";" & cm(7.4): f!lstVoci.BoundColumn = 1: f!lstVoci.FontSize = 9: f!lstVoci.AfterUpdate = "=HelpVoce([lstVoci])"
     f!txtVoce.FontSize = 12: f!txtVoce.FontBold = True: f!txtCambia.FontBold = True: f!txtTesto.ScrollBars = 2
     Pulsante f, acDetail, "cmdPulisci", "X", "=HelpPulisci()", 11.4, 0.15, 1.4
     Pulsante f, acDetail, "cmdApri", "Apri nel gestore", "=HelpApriServizio()", 8.2, 1.6, 4.6
+    Pulsante f, acDetail, "cmdSinonimi", "Sinonimi", "=HelpSinonimi()", 8.2, 2.5, 4.6
+    Pulsante f, acDetail, "cmdEspandi", "Apri tutti", "=HelpEspandi(True)", 8.2, 3.4, 2.2
+    Pulsante f, acDetail, "cmdRiduci", "Chiudi tutti", "=HelpEspandi(False)", 10.5, 3.4, 2.3
+    Set c = CreateControl(f.Name, acSubform, acDetail, "", "", cm(0.2), cm(4.8), cm(12.6), cm(10))
+    c.Name = "sfSinonimi": c.SourceObject = "AAA_HELP_Frm03_ARGOMENTI"
+    For Each n In Array("cmdEspandi", "cmdRiduci", "sfSinonimi"): f.Controls(n).Visible = False: Next
     Etichetta(f, acDetail, " ", 0.2, 0.95, 12.6, 0.5, BLU, 9).Name = "lblTrovate"
     Etichetta f, acDetail, "Cambia i dati?", 0.2, 10.25, 3.1, 0.5, BLU, 10
     Etichetta(f, acDetail, " ", 0.2, 10.85, 12.6, 0.5, vbBlue, 9).Name = "lblDove"

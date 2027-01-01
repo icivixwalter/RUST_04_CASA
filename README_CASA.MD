@@ -11,6 +11,8 @@ Gestisce le spese di casa: IMU, TARI, bolli auto, assicurazioni e tutte le altre
 | `ACCESS_SRC\02_CREA_GE.ps1` | crea il gestore dai sorgenti (`P04_CASA_QUERY.sql`, moduli `.bas`); si può rifare quando si vuole |
 | `ACCESS_SRC\03_COLLAUDO.ps1` | 70 prove su una copia; i dati veri non si toccano |
 | `ACCESS_SRC\P04_CASA_HELP.json` | i testi dell'help: servizio, gruppo, voce, cambia i dati, testo, pagina (da 0; -1 = nessuna), controllo da colorare |
+| `ACCESS_SRC\HELP_SINONIMI.csv` | i sinonimi dell'help (servizio;gruppo;voce;sinonimo), scritti dalla griglia *Sinonimi* |
+| `ACCESS_SRC\HELP_Mdl01_SINONIMI.bas`, `HELP_SINONIMI.ps1` | ricerca a domanda e griglia dei sinonimi; file uguali nel vecchio lotto: si correggono qui e si copiano là |
 | `ACCESS_SRC\04_REGISTRA_IMU.ps1` | scrive rate e movimenti IMU da `MDB\04_CASA_IMU_PAGAMENTI.csv` (dati personali, fuori da git); si può rilanciare, non raddoppia |
 
 ## Tabelle

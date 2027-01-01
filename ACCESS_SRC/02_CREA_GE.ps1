@@ -27,7 +27,7 @@ try {
   $tabelle = @($origine.TableDefs | Where-Object { $_.Name -like 'P04_*' } | ForEach-Object { $_.Name }); $origine.Close()
   foreach ($t in $tabelle) { $td = $db.CreateTableDef($t); $td.Connect = ";DATABASE=$Dati"; $td.SourceTableName = $t; $db.TableDefs.Append($td) }
   Log "tabelle collegate: $($tabelle.Count)"
-  # testi dell'help (regola 5.2.14): sono parte del programma, l'unica tabella locale del gestore
+  # testi dell'help (regola 5.2.14): sono parte del programma, con i sinonimi le sole tabelle locali del gestore
   $db.Execute('CREATE TABLE HELP_TbVOCI (ID LONG CONSTRAINT PK_HELP PRIMARY KEY, ATTIVITA TEXT(60), GRUPPO TEXT(60), VOCE TEXT(80), CAMBIA TEXT(5), TESTO MEMO, PAG LONG, CTL TEXT(80))', 128)
   $voci = ConvertFrom-Json ([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'P04_CASA_HELP.json'), [Text.Encoding]::UTF8)); $id = 0
   $campi = 'ID', 'ATTIVITA', 'GRUPPO', 'VOCE', 'CAMBIA', 'TESTO', 'PAG', 'CTL'; $r = $db.OpenRecordset('HELP_TbVOCI', 2)
@@ -37,6 +37,7 @@ try {
   }
   $r.Close(); $r = $null
   Log "voci dell'help: $id"
+  . (Join-Path $PSScriptRoot 'HELP_SINONIMI.ps1'); Aggiungi-Sinonimi $acc $PSScriptRoot
   foreach ($m in $MODULO, $COSTR, $AIUTO) {
     $testo = [IO.File]::ReadAllText((Join-Path $PSScriptRoot "$m.bas")) -replace "`r?`n", "`r`n"
     [IO.File]::WriteAllText("$tmp\$m.txt", $testo, $ansi); $acc.LoadFromText(5, $m, "$tmp\$m.txt")

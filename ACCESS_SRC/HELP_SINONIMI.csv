@@ -1,0 +1,67 @@
+﻿SERVIZIO;GRUPPO;VOCE;SINONIMO
+IN GENERALE;Per iniziare;Come si salva una riga;annullare una modifica
+IN GENERALE;Per iniziare;Come si salva una riga;cancellare una riga
+IN GENERALE;Per iniziare;Come si salva una riga;eliminare un movimento
+IN GENERALE;Per iniziare;Come si salva una riga;ho sbagliato
+IN GENERALE;Caselle in alto;Anno;cambiare anno
+IN GENERALE;Caselle in alto;Anno;vedere un altro anno
+IN GENERALE;Caselle in alto;Cerca;trovare una spesa
+IN GENERALE;Caselle in alto;Cerca;cercare un pagamento
+IN GENERALE;Caselle in alto;Cerca;quanto ho speso
+IN GENERALE;Pulsanti in alto;Excel;esportare
+IN GENERALE;Pulsanti in alto;Excel;foglio di calcolo
+IN GENERALE;Pulsanti in alto;Chiudi;uscire
+1. SCADENZE E MOVIMENTI;Pagina;Scadenze;che cosa devo pagare
+1. SCADENZE E MOVIMENTI;Pagina;Scadenze;prossime scadenze
+1. SCADENZE E MOVIMENTI;Pagina;Scadenze;rate non pagate
+1. SCADENZE E MOVIMENTI;Pagina;Scadenze;in ritardo
+1. SCADENZE E MOVIMENTI;Pagina;Movimenti;inserire una spesa
+1. SCADENZE E MOVIMENTI;Pagina;Movimenti;nuova spesa
+1. SCADENZE E MOVIMENTI;Pagina;Movimenti;registrare una spesa
+1. SCADENZE E MOVIMENTI;Pagina;Movimenti;entrate e uscite
+1. SCADENZE E MOVIMENTI;Colonna;Zip documenti;allegati
+1. SCADENZE E MOVIMENTI;Colonna;Zip documenti;ricevute
+1. SCADENZE E MOVIMENTI;Colonna;Zip documenti;documenti della spesa
+1. SCADENZE E MOVIMENTI;Pagina;Da verificare;movimenti dubbi
+1. SCADENZE E MOVIMENTI;Pagina;Da verificare;doppioni
+2. IMU E TARI;IMU;IMU;tassa sulla casa
+2. IMU E TARI;IMU;IMU;imposta municipale
+2. IMU E TARI;IMU;Registra pagamento (IMU);come pago l'imu
+2. IMU E TARI;IMU;Registra pagamento (IMU);ho pagato l'imu
+2. IMU E TARI;IMU;Registra pagamento (IMU);f24
+2. IMU E TARI;IMU;Apri documenti (IMU);ricevuta imu
+2. IMU E TARI;IMU;Apri documenti (IMU);f24 imu
+2. IMU E TARI;IMU;Apri documenti (IMU);bollettino
+2. IMU E TARI;TARI;TARI;tassa rifiuti
+2. IMU E TARI;TARI;TARI;spazzatura
+2. IMU E TARI;TARI;TARI;immondizia
+2. IMU E TARI;TARI;Registra pagamento (TARI);come pago la tari
+2. IMU E TARI;TARI;Registra pagamento (TARI);ho pagato i rifiuti
+3. BOLLI E ASSICURAZIONI;Bolli auto;Bolli auto;bollo
+3. BOLLI E ASSICURAZIONI;Bolli auto;Bolli auto;macchina
+3. BOLLI E ASSICURAZIONI;Bolli auto;Bolli auto;tassa automobilistica
+3. BOLLI E ASSICURAZIONI;Bolli auto;Registra pagamento (Bolli auto);come pago il bollo
+3. BOLLI E ASSICURAZIONI;Bolli auto;Registra pagamento (Bolli auto);ho pagato il bollo
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Assicurazioni;polizza
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Assicurazioni;rca
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Assicurazioni;assicurazione auto
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Registra pagamento (Assicurazioni);come pago l'assicurazione
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Registra pagamento (Assicurazioni);ho pagato la polizza
+2. IMU E TARI;IMU;Prepara anno (IMU);creare le rate imu
+2. IMU E TARI;IMU;Prepara anno (IMU);anno nuovo imu
+2. IMU E TARI;TARI;Prepara anno (TARI);creare le rate tari
+2. IMU E TARI;TARI;Prepara anno (TARI);anno nuovo tari
+3. BOLLI E ASSICURAZIONI;Bolli auto;Prepara anno (Bolli auto);creare i bolli dell'anno
+3. BOLLI E ASSICURAZIONI;Bolli auto;Prepara anno (Bolli auto);anno nuovo bolli
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Prepara anno (Assicurazioni);creare le rate assicurazione
+3. BOLLI E ASSICURAZIONI;Assicurazioni;Prepara anno (Assicurazioni);anno nuovo assicurazioni
+4. TOTALI;Pagina;Totali per voce;quanto ho speso in un anno
+4. TOTALI;Pagina;Totali per voce;somma delle spese
+4. TOTALI;Pagina;Confronto anni;spese anno per anno
+4. TOTALI;Pagina;Confronto anni;andamento delle spese
+5. BENI E CATEGORIE;Griglia;Automobili e immobili;nuova macchina
+5. BENI E CATEGORIE;Griglia;Automobili e immobili;nuova casa
+5. BENI E CATEGORIE;Griglia;Automobili e immobili;targa
+5. BENI E CATEGORIE;Griglia;Automobili e immobili;dati catastali
+5. BENI E CATEGORIE;Griglia;Categorie di spesa;nuova categoria
+5. BENI E CATEGORIE;Griglia;Categorie di spesa;codice di spesa
